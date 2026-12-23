@@ -27,12 +27,12 @@ The headline result, reproducible with one command:
 | | Selected model | Seasonal naive baseline | Linear trend |
 |---|---|---|---|
 | **Monthly revenue, holdout MAPE** | **18.8%** | 23.6% | 35.2% |
-| Holdout MAE | $12,676 | $16,442 | $21,397 |
+| Holdout MAE | $12,667 | $16,442 | $21,396 |
 | MASE | 1.23 | 1.60 | 2.08 |
 
 Holt-Winters with an additive season and damped trend, selected on 2014–2016 and scored
 on 57 forecasts across a 2017 holdout it never saw during selection. It cuts forecast
-error **22.9% against the seasonal-naive baseline** and **41% against the linear trend**
+error **23.0% against the seasonal-naive baseline** and **41% against the linear trend**
 a typical tutorial dashboard would ship.
 
 Monthly **profit** is a different story, and the dashboard says so in red: 83.3% MAPE.
