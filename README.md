@@ -12,7 +12,7 @@ Live dashboard: **https://haiderimran019.github.io/Sales-Data-Dashboard/**
 
 Monthly files are checked, loaded exactly once, and modelled into a tested star schema. Bad rows are quarantined with reasons, corrected files replace old ones, and CI proves that an incremental build matches a full rebuild. It found problems in a file that already looked clean: a double-counted order line, 32 product ids each shared by two products, and 449 zip codes missing a leading zero.
 
-It also shows where profit goes: the 1,392 order lines discounted by more than 20% lost **$135,364**, against $286,410 of total profit.
+It also shows where profit goes: the 1,392 order lines discounted by more than 20% lost **$135,364**, against $286,409 of total profit.
 
 **[Models, tests and lineage](https://haiderimran019.github.io/Sales-Data-Dashboard/warehouse/)** · [How it works](warehouse/README.md)
 

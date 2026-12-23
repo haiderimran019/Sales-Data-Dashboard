@@ -45,7 +45,7 @@ The CSV this project used before had problems that a null check doesn't catch:
 
 ## What the marts say
 
-- **Discounts above 20% lose money.** Lines sold at 21–40% off run at a −15% margin, and above 40% at −77%. Those 1,392 lines lost $135,364, against $286,410 of total profit. This is an association: discounts are not handed out at random.
+- **Discounts above 20% lose money.** Lines sold at 21–40% off run at a −15% margin, and above 40% at −77%. Those 1,392 lines lost $135,364, against $286,409 of total profit. This is an association: discounts are not handed out at random.
 - **422 of 1,894 products bring in 80% of sales, and 117 of those 422 lose money.**
 - **81 regular customers worth $352,000 are slipping away.** They used to order often and haven't for about 200 days on average.
 
