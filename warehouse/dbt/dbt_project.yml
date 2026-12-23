@@ -1,0 +1,14 @@
+name: superstore
+version: "1.0.0"
+profile: superstore
+model-paths: [models]
+test-paths: [tests]
+macro-paths: [macros]
+clean-targets: [target]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  superstore:
+    staging: {+schema: staging, +materialized: view}
+    core: {+schema: core, +materialized: table}
+    marts: {+schema: marts, +materialized: table}

@@ -1,0 +1,20 @@
+models:
+  - name: mart_monthly_sales
+    columns: [{name: year_month, data_tests: [not_null, unique]}]
+  - name: mart_customer_rfm
+    columns: [{name: customer_id, data_tests: [not_null, unique]}]
+  - name: mart_cohort_retention
+    description: Share of each first-purchase quarter that bought again N quarters later.
+  - name: mart_product_pareto
+    columns:
+      - {name: product_key, data_tests: [not_null, unique]}
+      - {name: abc_class, data_tests: [{accepted_values: {arguments: {values: [A, B, C]}}}]}
+  - name: mart_discount_bands
+    description: Margin by discount level and category.
+
+exposures:
+  - name: autoboard
+    type: dashboard
+    url: https://haiderimran019.github.io/Sales-Data-Dashboard/
+    depends_on: [ref('stg_order_lines')]
+    owner: {name: Haider Imran}

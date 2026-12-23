@@ -4,6 +4,20 @@ Live dashboard: **https://haiderimran019.github.io/Sales-Data-Dashboard/**
 
 ![The forecasting page, showing the selected model's out-of-sample error, its margin over the baseline, and the projection with empirical confidence bands](docs/forecasting-validation.jpg)
 
+![CI](https://github.com/haiderimran019/Sales-Data-Dashboard/actions/workflows/ci.yml/badge.svg)
+
+**Two parts:** a [data warehouse](warehouse/README.md) (DuckDB, dbt, Dagster) that loads, checks and models the sales data, and a dashboard that forecasts from it and reports its own error.
+
+## The warehouse
+
+Monthly files are checked, loaded exactly once, and modelled into a tested star schema. Bad rows are quarantined with reasons, corrected files replace old ones, and CI proves that an incremental build matches a full rebuild. It found problems in a file that already looked clean: a double-counted order line, 32 product ids each shared by two products, and 449 zip codes missing a leading zero.
+
+It also shows where profit goes: the 1,392 order lines discounted by more than 20% lost **$135,364**, against $286,410 of total profit.
+
+**[Models, tests and lineage](https://haiderimran019.github.io/Sales-Data-Dashboard/warehouse/)** · [How it works](warehouse/README.md)
+
+## The forecast
+
 Most dashboards built on the Superstore dataset draw a trend line into the future and
 leave it there. This one measures how wrong that line is, says so on the page, and
 refuses to dress up a projection it cannot back.
@@ -109,12 +123,14 @@ pytest
 
 ## How it is built
 
+**Warehouse** — DuckDB, dbt, Dagster, pytest, GitHub Actions.
 **Frontend** — React 18, TypeScript, Vite, Tailwind, Recharts, Papa Parse, PDF.js.
 **Forecasting** — written from scratch in TypeScript, no statistics library.
 **Backend (optional)** — FastAPI, SQLAlchemy, Alembic, Gemini.
-**Data** — the Sample Superstore dataset, 9,994 order lines, Jan 2014 to Dec 2017.
+**Data** — the Sample Superstore dataset, 9,993 order lines after removing one duplicate, Jan 2014 to Dec 2017.
 
 ```
+warehouse/                         DuckDB + dbt + Dagster pipeline, tests and result tables
 webapp/src/lib/forecaster.ts       model library, backtest, selection, intervals
 webapp/src/lib/aiAnalyst.ts        rule-based findings engine
 webapp/src/pages/ForecastingPage.tsx   accuracy and validation UI

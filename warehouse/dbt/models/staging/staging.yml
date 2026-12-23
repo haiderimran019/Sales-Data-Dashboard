@@ -1,0 +1,54 @@
+sources:
+  - name: raw
+    description: Loaded by ingest/load.py. All values are text.
+    tables:
+      - name: order_lines
+        config:
+          loaded_at_field: _loaded_at
+          freshness: {warn_after: {count: 40, period: day}}
+        columns:
+          - name: row_id
+            data_tests: [not_null, unique]
+      - name: quarantine
+        description: Rows that failed the checks in ingest/load.py, with the reasons.
+
+models:
+  - name: stg_order_lines
+    description: One row per real order line, typed and tidied, exact duplicates removed.
+    columns:
+      - name: source_row_id
+        data_tests: [not_null, unique]
+      - name: postal_code
+        description: Always five digits. Leading zeros lost in the export are restored.
+        data_tests:
+          - not_null
+          - matches_regex: {arguments: {pattern: '^[0-9]{5}$'}}
+      - name: segment
+        data_tests:
+          - accepted_values: {arguments: {values: [Consumer, Corporate, Home Office]}}
+      - name: region
+        data_tests:
+          - accepted_values: {arguments: {values: [East, West, Central, South]}}
+      - name: ship_mode
+        data_tests:
+          - accepted_values: {arguments: {values: [Same Day, First Class, Second Class, Standard Class]}}
+
+unit_tests:
+  - name: staging_tidies_and_removes_only_exact_duplicates
+    model: stg_order_lines
+    given:
+      - input: source('raw', 'order_lines')
+        format: sql
+        rows: |
+          select t.*, 'US' as country, 'Boston' as city, 'Massachusetts' as state, 'East' as region, 'Consumer' as segment,
+                 'First Class' as ship_mode, 'C1' as customer_id, 'Ann  Lee ' as customer_name, 'Paper' as sub_category,
+                 'Office Supplies' as category, '0' as discount, '1' as profit, '2017-01-02' as order_date,
+                 '2017-01-03' as ship_date, 'f' as _source_file, 2 as _source_row, timestamp '2017-02-01' as _loaded_at
+          from (values ('1', 'O1', 'P1', 'Flash' || chr(160) || 'Drive', '2108', '10.0', '2'),
+                       ('2', 'O1', 'P1', 'Flash' || chr(160) || 'Drive', '2108', '10.0', '2'),
+                       ('3', 'O1', 'P1', 'Flash' || chr(160) || 'Drive', '2108', '15.0', '3'))
+               as t(row_id, order_id, product_id, product_name, postal_code, sales, quantity)
+    expect:
+      rows:
+        - {source_row_id: 1, product_name: Flash Drive, customer_name: Ann Lee, postal_code: '02108', quantity: 2, order_month: 2017-01}
+        - {source_row_id: 3, product_name: Flash Drive, customer_name: Ann Lee, postal_code: '02108', quantity: 3, order_month: 2017-01}

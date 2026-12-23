@@ -1,0 +1,6 @@
+customer_group,customers,sales,profit,avg_recency_days,avg_orders
+Steady,287,825619.1068,85431.7095,101.0,6.33
+Best,165,668660.7559,81745.4961,24.3,8.99
+Slipping away,81,352208.8115,62499.4122,203.2,8.69
+Lapsed,172,291041.3823,32621.0348,376.3,3.72
+New or occasional,88,159389.4318,24111.4279,25.2,4.15
