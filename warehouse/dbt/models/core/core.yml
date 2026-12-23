@@ -1,0 +1,52 @@
+models:
+  - name: dim_customer
+    description: One row per customer.
+    columns:
+      - {name: customer_id, data_tests: [not_null, unique]}
+  - name: dim_product
+    description: One row per product id and name. The id alone is not unique.
+    columns:
+      - {name: product_key, data_tests: [not_null, unique]}
+      - {name: is_reused_id, description: True when another product has the same product_id.}
+  - name: dim_geography
+    columns:
+      - {name: geography_key, data_tests: [not_null, unique]}
+  - name: dim_date
+    columns:
+      - {name: date_day, data_tests: [not_null, unique]}
+  - name: fct_order_lines
+    description: One product line on one order. Incremental, replaced a month at a time.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: order_line_id, data_type: integer, data_tests: [not_null, unique]}
+      - {name: order_id, data_type: varchar, data_tests: [not_null]}
+      - {name: order_month, data_type: varchar}
+      - name: order_date
+        data_type: date
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+      - {name: ship_date, data_type: date}
+      - name: customer_id
+        data_type: varchar
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_customer'), field: customer_id}}
+      - name: product_key
+        data_type: varchar
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_product'), field: product_key}}
+      - name: geography_key
+        data_type: varchar
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_geography'), field: geography_key}}
+      - {name: ship_mode, data_type: varchar}
+      - {name: quantity, data_type: integer}
+      - {name: discount, data_type: "decimal(5,4)"}
+      - {name: sales, data_type: "decimal(12,4)"}
+      - {name: profit, data_type: "decimal(12,4)"}
+      - {name: list_price_sales, data_type: "decimal(14,4)", description: Sales before the discount.}
+      - {name: days_to_ship, data_type: bigint}
+      - {name: loaded_at, data_type: timestamp}
+  - name: fct_orders
+    description: One order.
+    columns:
+      - {name: order_id, data_tests: [not_null, unique]}

@@ -1,0 +1,65 @@
+product_id,product_name,category,sub_category
+FUR-BO-10002213,DMI Eclipse Executive Suite Bookcases,Furniture,Bookcases
+FUR-BO-10002213,"Sauder Forest Hills Library, Woodland Oak Finish",Furniture,Bookcases
+FUR-CH-10001146,"Global Task Chair, Black",Furniture,Chairs
+FUR-CH-10001146,"Global Value Mid-Back Manager's Chair, Gray",Furniture,Chairs
+FUR-FU-10001473,DAX Wood Document Frame,Furniture,Furnishings
+FUR-FU-10001473,"Eldon Executive Woodline II Desk Accessories, Mahogany",Furniture,Furnishings
+FUR-FU-10004017,"Executive Impressions 13"" Chairman Wall Clock",Furniture,Furnishings
+FUR-FU-10004017,"Tenex Contemporary Contur Chairmats for Low and Medium Pile Carpet, Computer, 39"" x 49""",Furniture,Furnishings
+FUR-FU-10004091,"Eldon 200 Class Desk Accessories, Black",Furniture,Furnishings
+FUR-FU-10004091,"Howard Miller 13"" Diameter Goldtone Round Wall Clock",Furniture,Furnishings
+FUR-FU-10004270,"Eldon Image Series Desk Accessories, Burgundy",Furniture,Furnishings
+FUR-FU-10004270,"Executive Impressions 13"" Clairmont Wall Clock",Furniture,Furnishings
+FUR-FU-10004848,DAX Solid Wood Frames,Furniture,Furnishings
+FUR-FU-10004848,"Howard Miller 13-3/4"" Diameter Brushed Chrome Round Wall Clock",Furniture,Furnishings
+FUR-FU-10004864,Eldon 500 Class Desk Accessories,Furniture,Furnishings
+FUR-FU-10004864,"Howard Miller 14-1/2"" Diameter Chrome Round Wall Clock",Furniture,Furnishings
+OFF-AP-10000576,"Belkin 325VA UPS Surge Protector, 6'",Office Supplies,Appliances
+OFF-AP-10000576,Belkin 7 Outlet SurgeMaster II,Office Supplies,Appliances
+OFF-AR-10001149,"Avery Hi-Liter Comfort Grip Fluorescent Highlighter, Yellow Ink",Office Supplies,Art
+OFF-AR-10001149,"Sanford Colorific Colored Pencils, 12/Box",Office Supplies,Art
+OFF-BI-10002026,Avery Arch Ring Binders,Office Supplies,Binders
+OFF-BI-10002026,Ibico Recycled Linen-Style Covers,Office Supplies,Binders
+OFF-BI-10004632,GBC Binding covers,Office Supplies,Binders
+OFF-BI-10004632,Ibico Hi-Tech Manual Binding System,Office Supplies,Binders
+OFF-BI-10004654,Avery Binding System Hidden Tab Executive Style Index Sets,Office Supplies,Binders
+OFF-BI-10004654,VariCap6 Expandable Binder,Office Supplies,Binders
+OFF-PA-10000357,"White Dual Perf Computer Printout Paper, 2700 Sheets, 1 Part, Heavyweight, 20 lbs., 14 7/8 x 11",Office Supplies,Paper
+OFF-PA-10000357,Xerox 1888,Office Supplies,Paper
+OFF-PA-10000477,Xerox 1952,Office Supplies,Paper
+OFF-PA-10000477,Xerox 22,Office Supplies,Paper
+OFF-PA-10000659,"Adams Phone Message Book, Professional, 400 Message Capacity, 5 3/6” x 11”",Office Supplies,Paper
+OFF-PA-10000659,"TOPS Carbonless Receipt Book, Four 2-3/4 x 7-1/4 Money Receipts per Page",Office Supplies,Paper
+OFF-PA-10001166,Xerox 1932,Office Supplies,Paper
+OFF-PA-10001166,Xerox 2,Office Supplies,Paper
+OFF-PA-10001970,Xerox 1881,Office Supplies,Paper
+OFF-PA-10001970,Xerox 1908,Office Supplies,Paper
+OFF-PA-10002195,"RSVP Cards & Envelopes, Blank White, 8-1/2"" X 11"", 24 Cards/25 Envelopes/Set",Office Supplies,Paper
+OFF-PA-10002195,Xerox 1966,Office Supplies,Paper
+OFF-PA-10002377,"Adams Telephone Message Book W/Dividers/Space For Phone Numbers, 5 1/4""X8 1/2"", 200/Messages",Office Supplies,Paper
+OFF-PA-10002377,Xerox 1916,Office Supplies,Paper
+OFF-PA-10003022,Standard Line “While You Were Out” Hardbound Telephone Message Book,Office Supplies,Paper
+OFF-PA-10003022,Xerox 1992,Office Supplies,Paper
+OFF-ST-10001228,"Fellowes Personal Hanging Folder Files, Navy",Office Supplies,Storage
+OFF-ST-10001228,Personal File Boxes with Fold-Down Carry Handle,Office Supplies,Storage
+OFF-ST-10004950,Acco Perma 3000 Stacking Storage Drawers,Office Supplies,Storage
+OFF-ST-10004950,"Tenex Personal Filing Tote With Secure Closure Lid, Black/Frost",Office Supplies,Storage
+TEC-AC-10002049,Logitech G19 Programmable Gaming Keyboard,Technology,Accessories
+TEC-AC-10002049,Plantronics Savi W720 Multi-Device Wireless Headset System,Technology,Accessories
+TEC-AC-10002550,Maxell 4.7GB DVD-RW 3/Pack,Technology,Accessories
+TEC-AC-10002550,"Memorex 25GB 6X Branded Blu-Ray Recordable Disc, 30/Pack",Technology,Accessories
+TEC-AC-10003832,Imation 16GB Mini TravelDrive USB 2.0 Flash Drive,Technology,Accessories
+TEC-AC-10003832,Logitech P710e Mobile Speakerphone,Technology,Accessories
+TEC-MA-10001148,Okidata MB491 Multifunction Printer,Technology,Machines
+TEC-MA-10001148,Swingline SM12-08 MicroCut Jam Free Shredder,Technology,Machines
+TEC-PH-10001530,Cisco Unified IP Phone 7945G VoIP phone,Technology,Phones
+TEC-PH-10001530,Plantronics Voyager Pro Legend,Technology,Phones
+TEC-PH-10001795,ClearOne CHATAttach 160 - speaker phone,Technology,Phones
+TEC-PH-10001795,RCA H5401RE1 DECT 6.0 4-Line Cordless Handset With Caller ID/Call Waiting,Technology,Phones
+TEC-PH-10002200,Aastra 6757i CT Wireless VoIP phone,Technology,Phones
+TEC-PH-10002200,Samsung Galaxy Note 2,Technology,Phones
+TEC-PH-10002310,Panasonic KX T7731-B Digital phone,Technology,Phones
+TEC-PH-10002310,Plantronics Calisto P620-M USB Wireless Speakerphone System,Technology,Phones
+TEC-PH-10004531,AT&T CL2909,Technology,Phones
+TEC-PH-10004531,OtterBox Commuter Series Case - iPhone 5 & 5s,Technology,Phones

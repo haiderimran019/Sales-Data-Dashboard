@@ -4,6 +4,20 @@ Live dashboard: **https://haiderimran019.github.io/Sales-Data-Dashboard/**
 
 ![The forecasting page, showing the selected model's out-of-sample error, its margin over the baseline, and the projection with empirical confidence bands](docs/forecasting-validation.jpg)
 
+![CI](https://github.com/haiderimran019/Sales-Data-Dashboard/actions/workflows/ci.yml/badge.svg)
+
+**Two parts:** a [data warehouse](warehouse/README.md) (DuckDB, dbt, Dagster) that loads, checks and models the sales data, and a dashboard that forecasts from it and reports its own error.
+
+## The warehouse
+
+Monthly files are checked, loaded exactly once, and modelled into a tested star schema. Bad rows are quarantined with reasons, corrected files replace old ones, and CI proves that an incremental build matches a full rebuild. It found problems in a file that already looked clean: a double-counted order line, 32 product ids each shared by two products, and 449 zip codes missing a leading zero.
+
+It also shows where profit goes: the 1,392 order lines discounted by more than 20% lost **$135,364**, against $286,409 of total profit.
+
+**[Models, tests and lineage](https://haiderimran019.github.io/Sales-Data-Dashboard/warehouse/)** · [How it works](warehouse/README.md)
+
+## The forecast
+
 Most dashboards built on the Superstore dataset draw a trend line into the future and
 leave it there. This one measures how wrong that line is, says so on the page, and
 refuses to dress up a projection it cannot back.
@@ -13,12 +27,12 @@ The headline result, reproducible with one command:
 | | Selected model | Seasonal naive baseline | Linear trend |
 |---|---|---|---|
 | **Monthly revenue, holdout MAPE** | **18.8%** | 23.6% | 35.2% |
-| Holdout MAE | $12,676 | $16,442 | $21,397 |
+| Holdout MAE | $12,667 | $16,442 | $21,396 |
 | MASE | 1.23 | 1.60 | 2.08 |
 
 Holt-Winters with an additive season and damped trend, selected on 2014–2016 and scored
 on 57 forecasts across a 2017 holdout it never saw during selection. It cuts forecast
-error **22.9% against the seasonal-naive baseline** and **41% against the linear trend**
+error **23.0% against the seasonal-naive baseline** and **41% against the linear trend**
 a typical tutorial dashboard would ship.
 
 Monthly **profit** is a different story, and the dashboard says so in red: 83.3% MAPE.
@@ -109,12 +123,14 @@ pytest
 
 ## How it is built
 
+**Warehouse** — DuckDB, dbt, Dagster, pytest, GitHub Actions.
 **Frontend** — React 18, TypeScript, Vite, Tailwind, Recharts, Papa Parse, PDF.js.
 **Forecasting** — written from scratch in TypeScript, no statistics library.
 **Backend (optional)** — FastAPI, SQLAlchemy, Alembic, Gemini.
-**Data** — the Sample Superstore dataset, 9,994 order lines, Jan 2014 to Dec 2017.
+**Data** — the Sample Superstore dataset, 9,993 order lines after removing one duplicate, Jan 2014 to Dec 2017.
 
 ```
+warehouse/                         DuckDB + dbt + Dagster pipeline, tests and result tables
 webapp/src/lib/forecaster.ts       model library, backtest, selection, intervals
 webapp/src/lib/aiAnalyst.ts        rule-based findings engine
 webapp/src/pages/ForecastingPage.tsx   accuracy and validation UI

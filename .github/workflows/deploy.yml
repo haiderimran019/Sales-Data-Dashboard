@@ -49,6 +49,21 @@ jobs:
           test -n "$asset"
           test -s "dist${asset#\/Sales-Data-Dashboard}"
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: warehouse/requirements.txt
+
+      - name: Build the warehouse and publish its docs at /warehouse/
+        working-directory: warehouse
+        run: |
+          pip install -r requirements.txt
+          make land load build docs
+          mkdir -p ../webapp/dist/warehouse
+          cp dbt/target/static_index.html ../webapp/dist/warehouse/index.html
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

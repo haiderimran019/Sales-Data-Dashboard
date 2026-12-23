@@ -24,3 +24,11 @@ backend/.storage/venv/
 node_modules/
 dist/
 *.log
+
+# Warehouse: everything here is rebuilt by `make` in warehouse/
+warehouse/landing/
+warehouse/*.duckdb*
+warehouse/dbt/target/
+warehouse/dbt/logs/
+warehouse/dbt/.user.yml
+warehouse/**/.dagster/
