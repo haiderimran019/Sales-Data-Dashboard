@@ -27,6 +27,8 @@ dist/
 
 # Warehouse: everything here is rebuilt by `make` in warehouse/
 warehouse/landing/
+warehouse/share/
+webapp/public/warehouse/
 warehouse/*.duckdb*
 warehouse/dbt/target/
 warehouse/dbt/logs/

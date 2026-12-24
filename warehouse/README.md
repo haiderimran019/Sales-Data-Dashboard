@@ -14,6 +14,7 @@ flowchart LR
   F --> O[fct_orders]
   F & O & D --> M[5 marts]
   S --> W[Dashboard CSV]
+  M & O & F & D --> P[Public copy<br>DuckDB + Parquet] --> B[SQL page<br>in the browser]
 ```
 
 **[Browse the models, columns, tests and lineage](https://haiderimran019.github.io/Sales-Data-Dashboard/warehouse/)**
@@ -31,7 +32,8 @@ The dataset has under 10,000 rows, so none of this is needed for scale. The poin
 | A broken export can't wipe good data | The file is refused if a column is missing, it has no rows, or over 5% of rows fail | 3 tests |
 | Incremental equals full rebuild | A changed file rebuilds its whole month | `test_incremental_equals_full_refresh` |
 | No money appears or disappears | Totals must match across every layer | `no_sales_lost_between_layers.sql` |
-| The fact table's shape can't drift | Enforced dbt contract | dbt |
+| Column names and types can't drift | Enforced dbt contracts on the fact table and all 5 marts | dbt |
+| The public copy matches the warehouse | Row counts are compared table by table, and every example query must return rows | `test_share.py` |
 
 ## What it found in the "clean" file
 
@@ -61,7 +63,7 @@ make test       # loader and incremental tests
 make ui         # Dagster, with the asset graph and a daily schedule
 ```
 
-`make all` writes `warehouse.duckdb`, `results/` and `../data/processed/superstore_clean.csv`. CI rebuilds everything and fails if the committed files differ.
+`make all` writes `warehouse.duckdb`, `share/` (the public copy), `results/` and `../data/processed/superstore_clean.csv`. CI rebuilds everything and fails if the committed files differ.
 
 ## Layout
 

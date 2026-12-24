@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Where do discounts start to lose money?",
+    "sql": "SELECT discount_band,\n       round(100 * sum(profit) / sum(sales), 1) AS margin_pct,\n       round(sum(profit), 0) AS profit,\n       sum(order_lines) AS order_lines\nFROM marts.mart_discount_bands\nGROUP BY discount_band\nORDER BY discount_band"
+  },
+  {
+    "title": "Best sellers that lose money",
+    "sql": "SELECT product_name, category, round(profit, 0) AS profit, round(sales, 0) AS sales\nFROM marts.mart_product_pareto\nWHERE abc_class = 'A' AND loses_money\nORDER BY profit\nLIMIT 15"
+  },
+  {
+    "title": "Monthly sales against a year earlier",
+    "sql": "SELECT year_month, round(sales, 0) AS sales,\n       round(lag(sales, 12) OVER (ORDER BY year_month), 0) AS a_year_earlier\nFROM marts.mart_monthly_sales\nQUALIFY a_year_earlier IS NOT NULL\nORDER BY year_month"
+  },
+  {
+    "title": "Good customers who stopped ordering",
+    "sql": "SELECT customer_name, segment, round(sales, 0) AS sales, orders, recency_days\nFROM marts.mart_customer_rfm\nWHERE customer_group = 'Slipping away'\nORDER BY sales DESC\nLIMIT 20"
+  },
+  {
+    "title": "States by profit, worst first",
+    "sql": "SELECT g.state,\n       round(sum(f.profit), 0) AS profit,\n       round(100 * avg(f.discount), 1) AS avg_discount_pct,\n       count(DISTINCT f.order_id) AS orders\nFROM core.fct_order_lines f\nJOIN core.dim_geography g USING (geography_key)\nGROUP BY g.state\nORDER BY profit\nLIMIT 15"
+  },
+  {
+    "title": "Days since the last order, by order number",
+    "sql": "WITH gaps AS (\n  SELECT customer_order_number AS order_number,\n         order_date - lag(order_date) OVER (PARTITION BY customer_id ORDER BY customer_order_number) AS days\n  FROM core.fct_orders\n)\nSELECT order_number, median(days) AS median_days, count(*) AS customers\nFROM gaps\nWHERE days IS NOT NULL AND order_number <= 10\nGROUP BY order_number\nORDER BY order_number"
+  }
+]

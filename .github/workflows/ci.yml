@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: warehouse}}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12", cache: pip, cache-dependency-path: warehouse/requirements.txt}
       - run: pip install -r requirements.txt
       - name: Build and test the warehouse
@@ -26,18 +26,18 @@ jobs:
           rm -f warehouse.duckdb
           make dagster
       - run: make docs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: dbt-docs, path: warehouse/dbt/target/static_index.html}
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: {name: warehouse-outputs, path: "warehouse/results\ndata/processed"}
   forecast:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: webapp}}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 20, cache: npm, cache-dependency-path: webapp/package-lock.json}
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: npm, cache-dependency-path: webapp/package-lock.json}
       - run: npm ci
       - run: npm run validate:forecast
       - run: npm run copy-data && npm run build
@@ -45,8 +45,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: backend}}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements.txt}
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q

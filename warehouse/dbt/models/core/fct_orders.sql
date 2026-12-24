@@ -7,7 +7,7 @@ select
     any_value(ship_mode)            as ship_mode,
     any_value(days_to_ship)         as days_to_ship,
     count(*)                        as line_count,
-    sum(quantity)                   as units,
+    sum(quantity)::bigint           as units,
     sum(sales)                      as sales,
     sum(profit)                     as profit,
     row_number() over (partition by any_value(customer_id) order by any_value(order_date), order_id) as customer_order_number

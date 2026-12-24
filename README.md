@@ -14,6 +14,18 @@ Monthly files are checked, loaded exactly once, and modelled into a tested star 
 
 It also shows where profit goes: the 1,392 order lines discounted by more than 20% lost **$135,364**, against $286,409 of total profit.
 
+### Query it yourself
+
+**[Open the SQL page](https://haiderimran019.github.io/Sales-Data-Dashboard/#/sql)**. It runs a full DuckDB in your browser on the same tables the pipeline builds, with example questions, charts, links you can share, and the option to add your own CSV. Nothing is sent to a server.
+
+Every finished table is also published as a file, so any DuckDB can read it by URL:
+
+```sql
+SELECT customer_group, count(*) AS customers
+FROM 'https://haiderimran019.github.io/Sales-Data-Dashboard/warehouse/mart_customer_rfm.parquet'
+GROUP BY customer_group;
+```
+
 **[Models, tests and lineage](https://haiderimran019.github.io/Sales-Data-Dashboard/warehouse/)** · [How it works](warehouse/README.md)
 
 ## The forecast
@@ -91,6 +103,7 @@ Revenue lands on *moderate*. Profit lands on *weak*. Both verdicts are computed,
 - **Revenue, Profit & margin, Customers, Products** — the standard analytical cuts, filterable by date range.
 - **Insights** — ranked findings computed from the rows in range.
 - **Automated findings** — a deterministic rule engine, explicitly *not* a language model. Every finding is labelled `measured` (arithmetic), `inferred` (a judgement) or an action, and every figure in the prose is shown alongside the computation that produced it. Findings that do not apply to the loaded data are omitted rather than filled with a plausible default.
+- **Query with SQL** — the warehouse in a DuckDB that runs in the tab.
 - **Forecasting** — described above.
 
 Everything runs in the browser against the bundled dataset. There is no backend to start,
@@ -105,6 +118,8 @@ npm run dev              # http://localhost:5173
 npm run build            # production build
 npm run validate:forecast   # reproduce the accuracy table above
 ```
+
+The SQL page needs the warehouse. Run `make all` in `warehouse/` first ([how](warehouse/README.md#run-it)).
 
 ### Optional backend
 
@@ -124,7 +139,7 @@ pytest
 ## How it is built
 
 **Warehouse** — DuckDB, dbt, Dagster, pytest, GitHub Actions.
-**Frontend** — React 18, TypeScript, Vite, Tailwind, Recharts, Papa Parse, PDF.js.
+**Frontend** — React 18, TypeScript, Vite 8, Tailwind, Recharts, DuckDB-Wasm, CodeMirror, Papa Parse, PDF.js.
 **Forecasting** — written from scratch in TypeScript, no statistics library.
 **Backend (optional)** — FastAPI, SQLAlchemy, Alembic, Gemini.
 **Data** — the Sample Superstore dataset, 9,993 order lines after removing one duplicate, Jan 2014 to Dec 2017.
@@ -132,6 +147,7 @@ pytest
 ```
 warehouse/                         DuckDB + dbt + Dagster pipeline, tests and result tables
 webapp/src/lib/forecaster.ts       model library, backtest, selection, intervals
+webapp/src/lib/warehouse.ts        DuckDB in the browser, for the SQL page
 webapp/src/lib/aiAnalyst.ts        rule-based findings engine
 webapp/src/pages/ForecastingPage.tsx   accuracy and validation UI
 webapp/scripts/validate-forecast.mjs   reproduces the README numbers

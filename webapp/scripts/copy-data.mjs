@@ -1,4 +1,5 @@
-import { copyFile, mkdir } from "node:fs/promises";
+import { copyFile, cp, mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,3 +9,8 @@ const destination = resolve(root, "public/data/superstore_clean.csv");
 
 await mkdir(dirname(destination), { recursive: true });
 await copyFile(source, destination);
+
+// The SQL page needs the warehouse, which `make all` in warehouse/ builds. The rest of the app runs without it.
+const share = resolve(root, "../warehouse/share");
+if (existsSync(share)) await cp(share, resolve(root, "public/warehouse"), { recursive: true });
+else console.warn("No warehouse/share found, so the SQL page will be empty. Run `make all` in warehouse/ to build it.");
