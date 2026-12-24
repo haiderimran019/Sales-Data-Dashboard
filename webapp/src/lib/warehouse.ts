@@ -13,16 +13,60 @@ export const FILES = `${import.meta.env.BASE_URL}warehouse/`;
 const DATABASE = "superstore.duckdb";
 let connection: Promise<{ db: duckdb.AsyncDuckDB; con: duckdb.AsyncDuckDBConnection }> | undefined;
 
-async function open() {
+// How much of the engine has arrived, from 0 to 1. The engine is nearly all of the download.
+let loaded = 0;
+const watchers = new Set<() => void>();
+export const progress = () => loaded;
+export function watchProgress(changed: () => void) {
+  watchers.add(changed);
+  return () => void watchers.delete(changed);
+}
+function setLoaded(share: number) {
+  // Whole percents only, so the page isn't redrawn for every packet.
+  const next = Math.min(1, Math.floor(share * 100) / 100);
+  if (next === loaded) return;
+  loaded = next;
+  watchers.forEach((changed) => changed());
+}
+
+/** Downloads the engine here rather than in the worker, so progress can be shown. */
+async function fetchEngine() {
+  setLoaded(0);
+  const response = await fetch(wasmUrl);
+  if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+  const reader = response.body.getReader();
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  let bytes = 0;
+  for (let next = await reader.read(); !next.done; next = await reader.read()) {
+    parts.push(next.value);
+    bytes += next.value.length;
+    // These bytes are already unzipped, so compare with the real file size: Content-Length is the zipped one.
+    setLoaded(bytes / __ENGINE_BYTES__);
+  }
+  setLoaded(1);
+  return new Blob(parts, { type: "application/wasm" });
+}
+
+async function fetchDatabase() {
   const response = await fetch(FILES + DATABASE);
   // The dev server answers unknown paths with the app's own page, so check the type too.
   if (!response.ok || response.headers.get("content-type")?.includes("text/html"))
     throw new Error("The warehouse file is missing. Run `make all` in warehouse/ and restart the web app.");
-  const file = new Uint8Array(await response.arrayBuffer());
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+async function open() {
+  const [file, engine] = await Promise.all([
+    fetchDatabase(),
+    fetchEngine().catch(() => {
+      throw new Error("DuckDB could not be downloaded. Check your connection, then press Run to try again.");
+    }),
+  ]);
+  const engineUrl = URL.createObjectURL(engine);
   const worker = new Worker(workerUrl);
   const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), worker);
   try {
-    await db.instantiate(wasmUrl);
+    await db.instantiate(engineUrl);
     await db.open({ query: { castBigIntToDouble: true, castDecimalToDouble: true } });
     await db.registerFileBuffer(DATABASE, file);
     const con = await db.connect();
@@ -32,6 +76,8 @@ async function open() {
   } catch (error) {
     worker.terminate();
     throw error;
+  } finally {
+    URL.revokeObjectURL(engineUrl);
   }
 }
 
