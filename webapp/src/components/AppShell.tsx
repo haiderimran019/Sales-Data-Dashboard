@@ -117,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Sidebar */}
       <aside
         className={classNames(
-          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto border-r border-white/10 bg-[#111827] px-4 py-5 text-slate-100 shadow-[8px_0_30px_rgba(15,23,42,0.12)] transition-transform lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto border-r border-white/10 bg-[#111827] px-4 py-5 text-slate-100 transition-transform lg:translate-x-0 lg:shadow-[8px_0_30px_rgba(15,23,42,0.12)]",
           isOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
