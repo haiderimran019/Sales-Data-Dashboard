@@ -10,7 +10,7 @@ import { ChartCard } from "../components/ChartCard";
 import { PageHeader } from "../components/PageHeader";
 import examples from "../data/sql-examples.json";
 import { classNames, number } from "../lib/utils";
-import { addCsv, FILES, run, tables, toCsv, type Cell, type Result, type Table } from "../lib/warehouse";
+import { addCsv, FILES, progress, run, tables, toCsv, watchProgress, type Cell, type Result, type Table } from "../lib/warehouse";
 
 const SHOWN = 500;
 const PLOTTED = 60;
@@ -50,6 +50,8 @@ export function SqlPage() {
   const file = useRef<HTMLInputElement>(null);
   const latest = useRef(text);
   latest.current = text;
+  const loaded = Math.round(useSyncExternalStore(watchProgress, progress) * 100);
+  const downloading = busy !== "" && !schema.length && loaded < 100;
   const dark = useSyncExternalStore(watchTheme, isDark);
 
   const execute = useCallback(async (query: string) => {
@@ -158,9 +160,20 @@ export function SqlPage() {
                 <Download size={14} /> Download CSV
               </button>
               <p className="ml-auto text-xs text-muted" role="status">
-                {busy === "opening" ? "Opening DuckDB. The first visit takes longer…" : busy === "running" ? "Running…" : result ? `${number(result.rows.length)} ${result.rows.length === 1 ? "row" : "rows"} in ${Math.max(1, Math.round(result.milliseconds))} ms` : ""}
+                {downloading ? "" : busy === "opening" ? "Starting DuckDB…" : busy === "running" ? "Running…" : result ? `${number(result.rows.length)} ${result.rows.length === 1 ? "row" : "rows"} in ${Math.max(1, Math.round(result.milliseconds))} ms` : ""}
               </p>
             </div>
+            {downloading && (
+              <div className="border-t border-line px-4 py-3">
+                <div className="flex justify-between gap-3 text-xs text-muted">
+                  <span id="engine-download">Downloading DuckDB, about 8 MB. Later visits are faster.</span>
+                  <span className="tabular-nums">{loaded}%</span>
+                </div>
+                <div role="progressbar" aria-labelledby="engine-download" aria-valuemin={0} aria-valuemax={100} aria-valuenow={loaded} className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${loaded}%` }} />
+                </div>
+              </div>
+            )}
           </section>
 
           {error && (
