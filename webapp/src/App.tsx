@@ -9,6 +9,7 @@ import { InsightsPage } from "./pages/InsightsPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { ProductsPage } from "./pages/ProductsPage";
 import { ProfitabilityPage } from "./pages/ProfitabilityPage";
+import { QualityPage } from "./pages/QualityPage";
 import { SalesPage } from "./pages/SalesPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { AddDataPage } from "./pages/AddDataPage";
@@ -37,6 +38,7 @@ export default function App() {
               <Route path="/forecasting" element={<ForecastingPage />} />
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/sql" element={<Suspense fallback={<LoadingState />}><SqlPage /></Suspense>} />
+              <Route path="/quality" element={<QualityPage />} />
               <Route path="/add-data" element={<AddDataPage />} />
             </Routes>
           </AppShell>

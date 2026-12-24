@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   Package,
+  ShieldCheck,
   History,
   LogOut,
   Menu,
@@ -35,6 +36,7 @@ const navigationGroups = [
       { to: "/retail-overview", label: "Overview", icon: Gauge },
       { to: "/add-data", label: "Load data", icon: Upload },
       { to: "/sql", label: "Query with SQL", icon: SquareTerminal },
+      { to: "/quality", label: "Data quality", icon: ShieldCheck },
       // Saved projects live in the optional backend.
       ...(backendConfigured ? [{ to: "/history", label: "History", icon: History }] : []),
     ],
@@ -71,6 +73,7 @@ const pageTitles: Record<string, string> = {
   "/history": "History",
   "/add-data": "Load data",
   "/sql": "Query with SQL",
+  "/quality": "Data quality",
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -78,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   // These pages have their own data, so the date range and dataset controls do not apply.
-  const usesDashboardData = !["/", "/sql"].includes(location.pathname);
+  const usesDashboardData = !["/", "/sql", "/quality"].includes(location.pathname);
   const fileInput = useRef<HTMLInputElement>(null);
   const { importCsv, sourceName, notice } = useData();
   const { user, status, logout } = useAuth();
