@@ -1,4 +1,4 @@
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -34,13 +34,6 @@ def _execution_inputs(datasets: list[Dataset], db: Session) -> dict[str, dict]:
         table = next((table for table in tables if table.get("name") == dataset.name), tables[0] if tables else {})
         output[str(dataset.id)] = {"id": str(dataset.id), "name": dataset.name, "rows": table.get("rows", []), "row_count": dataset.row_count, "profile_scope": dataset.profile_scope}
     return output
-
-
-def _scoped_run(run_id: UUID, user: User, db: Session) -> AnalysisRun:
-    run = db.scalar(select(AnalysisRun).where(AnalysisRun.id == run_id, AnalysisRun.organization_id.in_(organization_ids_for_user(user, db))))
-    if not run:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Analysis run not found")
-    return run
 
 
 @router.post("/projects/{project_id}/versions/{version_id}/analyze", response_model=AnalysisRunResponse, status_code=status.HTTP_201_CREATED)

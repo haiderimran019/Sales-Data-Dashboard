@@ -12,7 +12,3 @@ class UserResponse(BaseModel):
     display_name: str | None
     profile_image_url: str | None
     last_login_at: datetime | None
-
-
-class SessionResponse(BaseModel):
-    user: UserResponse

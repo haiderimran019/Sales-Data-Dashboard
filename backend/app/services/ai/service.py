@@ -1,11 +1,7 @@
-from typing import Any
-from uuid import UUID
-
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.models import AIInsightItem, AIInsightRun, AnalysisResult, Dataset, Project, ProjectVersion
+from app.models import AIInsightItem, AIInsightRun, Project, ProjectVersion
 from app.services.ai.context import build_context
 from app.services.ai.models import AIAnalystOutput
 from app.services.ai.prompts import SYSTEM_INSTRUCTION

@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 
@@ -20,19 +20,3 @@ class ColumnProfile:
     outlier_count: int = 0
     outlier_percentage: float = 0.0
     outlier_method: str | None = None
-
-
-@dataclass
-class DatasetUnderstanding:
-    name: str
-    dataset_type: str
-    row_count: int | None
-    column_count: int
-    profile_scope: str
-    quality_score: float | None
-    quality_details: dict[str, Any]
-    domain: str
-    domain_confidence: float
-    domain_evidence: list[str]
-    metadata: dict[str, Any] = field(default_factory=dict)
-    columns: list[ColumnProfile] = field(default_factory=list)

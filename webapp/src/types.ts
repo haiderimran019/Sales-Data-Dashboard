@@ -33,5 +33,3 @@ export type MonthlyPoint = {
   sales: number;
   profit: number;
 };
-
-export type MetricKey = "sales" | "profit";
