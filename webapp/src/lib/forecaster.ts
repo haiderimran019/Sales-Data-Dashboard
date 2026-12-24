@@ -488,12 +488,15 @@ export function forecastSeries(
     candidates.find((candidate) => candidate.id === "seasonal-naive") ?? candidates[0];
 
   // ---- stage 1 + 2: select on the selection block, score on the holdout block
+  // Late selection origins look up to six months ahead, which would reach into the holdout. Cut the
+  // series off there, so choosing a model never uses a month it will later be scored on.
+  const selectionValues = design === "selection-holdout" ? values.slice(0, holdoutOrigins[0]) : values;
   let selected = baselineCandidate;
   const selectionScores: Array<{ candidate: Candidate; criterion: number; sc: AccuracyScore }> = [];
   if (selectionOrigins.length) {
     let bestScore = Number.POSITIVE_INFINITY;
     for (const candidate of candidates) {
-      const results = backtest(values, candidate.fit, selectionOrigins);
+      const results = backtest(selectionValues, candidate.fit, selectionOrigins);
       const candidateScore = score(results);
       // MASE is the selection criterion: scale-free, and valid even for a
       // series that crosses zero, where MAPE would blow up.
