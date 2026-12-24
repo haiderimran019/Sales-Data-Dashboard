@@ -28,12 +28,13 @@ jobs:
           cache: pip
           cache-dependency-path: warehouse/requirements.txt
 
-      # First, because the SQL page ships the finished tables.
+      # First, because the SQL and Data quality pages ship its output. `share` comes before `docs`: it reads the
+      # test results that `build` leaves behind, and `docs` overwrites them.
       - name: Build the warehouse, its docs and its public copy
         working-directory: warehouse
         run: |
           pip install -r requirements.txt
-          make land load build docs share
+          make land load build share docs
           cp dbt/target/static_index.html share/index.html
 
       - name: Set up Node
@@ -63,6 +64,7 @@ jobs:
           test -s dist/warehouse/index.html
           test -s dist/warehouse/superstore.duckdb
           test -s dist/warehouse/fct_order_lines.parquet
+          test -s dist/warehouse/quality.json
           asset=$(sed -n 's/.*src="\([^"]*\.js\)".*/\1/p' dist/index.html)
           test -n "$asset"
           test -s "dist${asset#\/Sales-Data-Dashboard}"

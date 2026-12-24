@@ -22,7 +22,7 @@ models:
         description: Always five digits. Leading zeros lost in the export are restored.
         data_tests:
           - not_null
-          - matches_regex: {arguments: {pattern: '^[0-9]{5}$'}}
+          - matches_regex: {description: Every zip code has five digits. A lost leading zero would fail this., arguments: {pattern: '^[0-9]{5}$'}}
       - name: segment
         data_tests:
           - accepted_values: {arguments: {values: [Consumer, Corporate, Home Office]}}
@@ -35,6 +35,7 @@ models:
 
 unit_tests:
   - name: staging_tidies_and_removes_only_exact_duplicates
+    description: Exact copies are removed, but the same product twice on an order with a different quantity is kept.
     model: stg_order_lines
     given:
       - input: source('raw', 'order_lines')
