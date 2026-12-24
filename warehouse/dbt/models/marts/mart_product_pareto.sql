@@ -1,6 +1,6 @@
 -- Which products carry the revenue, and which of them lose money anyway?
 with p as (
-    select product_key, sum(sales) as sales, sum(profit) as profit, sum(quantity) as units
+    select product_key, sum(sales) as sales, sum(profit) as profit, sum(quantity)::bigint as units
     from {{ ref('fct_order_lines') }} group by 1
 ),
 ranked as (

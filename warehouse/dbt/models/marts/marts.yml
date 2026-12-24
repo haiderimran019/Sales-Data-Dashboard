@@ -1,20 +1,77 @@
 models:
   - name: mart_monthly_sales
-    columns: [{name: year_month, data_tests: [not_null, unique]}]
+    description: One row per month, with year-on-year change and a trailing 12-month total.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: year_month, data_type: varchar, description: "Year and month, such as 2017-11.", data_tests: [not_null, unique]}
+      - {name: sales, data_type: "decimal(38,4)"}
+      - {name: profit, data_type: "decimal(38,4)"}
+      - {name: orders, data_type: bigint}
+      - {name: customers, data_type: bigint, description: Customers who ordered that month.}
+      - {name: margin, data_type: double, description: Profit divided by sales.}
+      - {name: sales_yoy, data_type: double, description: "Change from the same month a year earlier. 0.1 is 10% up. Empty in the first year."}
+      - {name: sales_last_12m, data_type: "decimal(38,4)", description: Sales over the last 12 months. Empty for the first 11 months.}
   - name: mart_customer_rfm
-    columns: [{name: customer_id, data_tests: [not_null, unique]}]
+    description: One row per customer, scored on recency, frequency and money.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: customer_id, data_type: varchar, data_tests: [not_null, unique]}
+      - {name: recency_days, data_type: bigint, description: Days from the last order to the end of the data.}
+      - {name: orders, data_type: bigint}
+      - {name: sales, data_type: "decimal(38,4)"}
+      - {name: profit, data_type: "decimal(38,4)"}
+      - {name: r, data_type: bigint, description: "Recency score, 1 to 5. 5 bought most recently."}
+      - {name: f, data_type: bigint, description: "Frequency score, 1 to 5."}
+      - {name: m, data_type: bigint, description: "Money score, 1 to 5."}
+      - {name: customer_name, data_type: varchar}
+      - {name: segment, data_type: varchar}
+      - name: customer_group
+        data_type: varchar
+        data_tests: [{accepted_values: {arguments: {values: [Best, Slipping away, New or occasional, Lapsed, Steady]}}}]
   - name: mart_cohort_retention
     description: Share of each first-purchase quarter that bought again N quarters later.
-  - name: mart_product_pareto
+    config: {contract: {enforced: true}}
     columns:
-      - {name: product_key, data_tests: [not_null, unique]}
-      - {name: abc_class, data_tests: [{accepted_values: {arguments: {values: [A, B, C]}}}]}
+      - {name: cohort_quarter, data_type: date, description: Quarter of the first purchase.}
+      - {name: customers, data_type: bigint, description: Size of the cohort.}
+      - {name: quarters_later, data_type: bigint}
+      - {name: active_customers, data_type: bigint}
+      - {name: retention, data_type: double}
+  - name: mart_product_pareto
+    description: One row per product, ranked by sales, with its share of the running total.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: product_key, data_type: varchar, data_tests: [not_null, unique]}
+      - {name: sales, data_type: "decimal(38,4)"}
+      - {name: profit, data_type: "decimal(38,4)"}
+      - {name: units, data_type: bigint}
+      - {name: cumulative_share, data_type: double, description: Share of all sales made by this product and every better seller.}
+      - {name: product_id, data_type: varchar}
+      - {name: product_name, data_type: varchar}
+      - {name: category, data_type: varchar}
+      - {name: sub_category, data_type: varchar}
+      - {name: abc_class, data_type: varchar, description: "A is the first 80% of sales, B the next 15%, C the rest.", data_tests: [{accepted_values: {arguments: {values: [A, B, C]}}}]}
+      - {name: loses_money, data_type: boolean}
   - name: mart_discount_bands
     description: Margin by discount level and category.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: category, data_type: varchar}
+      - {name: discount_band, data_type: varchar}
+      - {name: order_lines, data_type: bigint}
+      - {name: sales, data_type: "decimal(38,4)"}
+      - {name: profit, data_type: "decimal(38,4)"}
+      - {name: margin, data_type: double}
+      - {name: share_of_lines_losing_money, data_type: double}
 
 exposures:
   - name: autoboard
     type: dashboard
     url: https://haiderimran019.github.io/Sales-Data-Dashboard/
     depends_on: [ref('stg_order_lines')]
+    owner: {name: Haider Imran}
+  - name: sql_playground
+    type: application
+    url: https://haiderimran019.github.io/Sales-Data-Dashboard/#/sql
+    depends_on: [ref('fct_order_lines'), ref('fct_orders'), ref('mart_monthly_sales'), ref('mart_customer_rfm'), ref('mart_cohort_retention'), ref('mart_product_pareto'), ref('mart_discount_bands')]
     owner: {name: Haider Imran}

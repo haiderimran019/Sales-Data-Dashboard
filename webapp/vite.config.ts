@@ -7,10 +7,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ["react", "react-dom", "react-router-dom"],
-          charts: ["recharts"],
-        },
+        manualChunks: (id) =>
+          /node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id) ? "vendor" : /node_modules\/(recharts|d3-)/.test(id) ? "charts" : undefined,
       },
     },
   },

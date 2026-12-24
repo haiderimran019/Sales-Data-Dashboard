@@ -15,6 +15,7 @@ import {
   TrendingUp,
   Upload,
   UsersRound,
+  SquareTerminal,
   WalletCards,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -31,6 +32,7 @@ const navigationGroups = [
       { to: "/", label: "Dashboard builder", icon: LayoutDashboard },
       { to: "/retail-overview", label: "Overview", icon: Gauge },
       { to: "/add-data", label: "Load data", icon: Upload },
+      { to: "/sql", label: "Query with SQL", icon: SquareTerminal },
     ],
   },
   {
@@ -64,12 +66,15 @@ const pageTitles: Record<string, string> = {
   "/forecasting": "Forecasting",
   "/history": "History",
   "/add-data": "Load data",
+  "/sql": "Query with SQL",
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [isDark, setIsDark] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  // The builder and the SQL page have their own data, so the date range and dataset controls do not apply.
+  const usesDashboardData = !["/", "/sql"].includes(location.pathname);
   const fileInput = useRef<HTMLInputElement>(null);
   const { importCsv, sourceName } = useData();
   const { user, status, backendConfigured, logout } = useAuth();
@@ -198,10 +203,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
-            {location.pathname !== "/" && <DateRangeFilter />}
+            {usesDashboardData && <DateRangeFilter />}
 
             {/* Active Dataset Chip */}
-            {location.pathname !== "/" && <span
+            {usesDashboardData && <span
               className="hidden max-w-36 truncate rounded-md border border-line bg-canvas px-2 py-1 text-[11px] font-medium text-muted xl:inline"
               title={sourceName}
             >
@@ -217,7 +222,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               accept=".csv,text/csv"
               onChange={handleImport}
             />
-            {location.pathname !== "/" && <button
+            {usesDashboardData && <button
               className="secondary-button shrink-0 px-2 sm:px-3 text-xs"
               type="button"
               onClick={() => fileInput.current?.click()}

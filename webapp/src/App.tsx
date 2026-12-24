@@ -1,4 +1,6 @@
+import { lazy, Suspense } from "react";
 import { HashRouter, Route, Routes } from "react-router-dom";
+import { LoadingState } from "./components/EmptyState";
 import { AppShell } from "./components/AppShell";
 import { DataProvider } from "./context/DataContext";
 import { AuthProvider } from "./context/AuthContext";
@@ -13,6 +15,9 @@ import { AddDataPage } from "./pages/AddDataPage";
 import { ForecastingPage } from "./pages/ForecastingPage";
 import { AIAnalystPage } from "./pages/AIAnalystPage";
 import { DashboardStudioPage } from "./pages/DashboardStudioPage";
+
+// The editor and the DuckDB engine only load when someone opens the page.
+const SqlPage = lazy(() => import("./pages/SqlPage").then((page) => ({ default: page.SqlPage })));
 
 export default function App() {
   return (
@@ -31,6 +36,7 @@ export default function App() {
               <Route path="/ai-analyst" element={<AIAnalystPage />} />
               <Route path="/forecasting" element={<ForecastingPage />} />
               <Route path="/history" element={<HistoryPage />} />
+              <Route path="/sql" element={<Suspense fallback={<LoadingState />}><SqlPage /></Suspense>} />
               <Route path="/add-data" element={<AddDataPage />} />
             </Routes>
           </AppShell>

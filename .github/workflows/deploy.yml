@@ -19,12 +19,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: warehouse/requirements.txt
+
+      # First, because the SQL page ships the finished tables.
+      - name: Build the warehouse, its docs and its public copy
+        working-directory: warehouse
+        run: |
+          pip install -r requirements.txt
+          make land load build docs share
+          cp dbt/target/static_index.html share/index.html
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: webapp/package-lock.json
 
@@ -45,30 +60,18 @@ jobs:
           test -s dist/index.html
           test -s dist/404.html
           test -s dist/data/superstore_clean.csv
+          test -s dist/warehouse/index.html
+          test -s dist/warehouse/superstore.duckdb
+          test -s dist/warehouse/fct_order_lines.parquet
           asset=$(sed -n 's/.*src="\([^"]*\.js\)".*/\1/p' dist/index.html)
           test -n "$asset"
           test -s "dist${asset#\/Sales-Data-Dashboard}"
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: warehouse/requirements.txt
-
-      - name: Build the warehouse and publish its docs at /warehouse/
-        working-directory: warehouse
-        run: |
-          pip install -r requirements.txt
-          make land load build docs
-          mkdir -p ../webapp/dist/warehouse
-          cp dbt/target/static_index.html ../webapp/dist/warehouse/index.html
-
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: webapp/dist
 
@@ -81,6 +84,6 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
 

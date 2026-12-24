@@ -1,6 +1,7 @@
 """Write the tables other parts of the repo use: the dashboard's CSV and small result tables.
+With --share, also write the public copy of the warehouse that the SQL playground opens.
 
-Usage: python export.py [--db warehouse.duckdb] [--out ..]
+Usage: python export.py [--db warehouse.duckdb] [--out ..] [--share share]
 """
 from __future__ import annotations
 
@@ -33,11 +34,31 @@ RESULTS = {
 }
 
 
+def share(db: Path, out: Path) -> int:
+    """The finished tables only (core and marts), as one DuckDB file and as Parquet files."""
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "superstore.duckdb").unlink(missing_ok=True)
+    with duckdb.connect() as con:
+        con.execute(f"ATTACH '{db}' AS src (READ_ONLY)")
+        # An old storage format, so that browsers and older DuckDB versions can open the file.
+        con.execute(f"ATTACH '{out / 'superstore.duckdb'}' AS pub (STORAGE_VERSION 'v1.0.0')")
+        tables = con.execute("SELECT schema_name, table_name FROM duckdb_tables() WHERE database_name = 'src' AND schema_name IN ('core', 'marts') ORDER BY 1, 2").fetchall()
+        for schema, table in tables:
+            con.execute(f"CREATE SCHEMA IF NOT EXISTS pub.{schema}")
+            con.execute(f"CREATE TABLE pub.{schema}.{table} AS FROM src.{schema}.{table}")
+            con.execute(f"COPY src.{schema}.{table} TO '{out / table}.parquet' (COMPRESSION zstd)")
+    return len(tables)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--db", type=Path, default=HERE / "warehouse.duckdb")
     ap.add_argument("--out", type=Path, default=HERE.parent)
+    ap.add_argument("--share", type=Path, help="folder for the public copy (superstore.duckdb and Parquet files)")
     a = ap.parse_args()
+    if a.share:
+        print(f"Shared {share(a.db, a.share)} tables in {a.share}")
+        return
     results = a.out / "warehouse" / "results"
     results.mkdir(parents=True, exist_ok=True)
     (a.out / "data" / "processed").mkdir(parents=True, exist_ok=True)
