@@ -62,6 +62,7 @@ export const numericValue = (value: CellValue): number | null => {
   return Number.isFinite(result) ? (negative ? -result : result) : null;
 };
 
+/** The calendar day a cell names, as midnight UTC, whichever time zone the reader is in. */
 export const dateValue = (value: CellValue): Date | null => {
   if (typeof value !== "string" && typeof value !== "number") return null;
   const text = String(value).trim();
@@ -69,8 +70,11 @@ export const dateValue = (value: CellValue): Date | null => {
   const datePattern = /^(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})$/;
   const namedMonthPattern = /(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/i;
   if (!datePattern.test(text) && !namedMonthPattern.test(text)) return null;
-  const parsed = new Date(text);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  const iso = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  // Year-first dates are read as they stand. JavaScript reads the other styles in local time, so take the local day.
+  const parsed = iso ? new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]))) : new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return iso ? parsed : new Date(Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()));
 };
 
 const normalizeRows = (input: Record<string, unknown>[]) => input

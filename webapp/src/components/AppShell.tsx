@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   Package,
+  History,
   LogOut,
   Menu,
   Moon,
@@ -23,6 +24,7 @@ import { DateRangeFilter } from "./DateRangeFilter";
 import { useData } from "../context/DataContext";
 import { classNames } from "../lib/utils";
 import { useAuth } from "../context/AuthContext";
+import { backendConfigured } from "../lib/api";
 import { LoginPage } from "../pages/LoginPage";
 
 const navigationGroups = [
@@ -33,6 +35,8 @@ const navigationGroups = [
       { to: "/retail-overview", label: "Overview", icon: Gauge },
       { to: "/add-data", label: "Load data", icon: Upload },
       { to: "/sql", label: "Query with SQL", icon: SquareTerminal },
+      // Saved projects live in the optional backend.
+      ...(backendConfigured ? [{ to: "/history", label: "History", icon: History }] : []),
     ],
   },
   {
@@ -73,11 +77,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [isDark, setIsDark] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
-  // The builder and the SQL page have their own data, so the date range and dataset controls do not apply.
+  // These pages have their own data, so the date range and dataset controls do not apply.
   const usesDashboardData = !["/", "/sql"].includes(location.pathname);
   const fileInput = useRef<HTMLInputElement>(null);
-  const { importCsv, sourceName } = useData();
-  const { user, status, backendConfigured, logout } = useAuth();
+  const { importCsv, sourceName, notice } = useData();
+  const { user, status, logout } = useAuth();
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDark);
@@ -162,7 +166,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2">
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
               <p className="truncate font-semibold text-white">
-                {user?.display_name || "Executive Session"}
+                {user?.display_name || "Running in your browser"}
               </p>
             </div>
             <p className="mt-1 truncate text-[11px] text-slate-400">
@@ -245,7 +249,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1600px] px-4 py-7 md:px-7">{children}</main>
+        <main className="mx-auto max-w-[1600px] px-4 py-7 md:px-7">
+          {usesDashboardData && notice && <p role="status" className="mb-5 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">{notice}</p>}
+          {children}
+        </main>
       </div>
     </div>
   );

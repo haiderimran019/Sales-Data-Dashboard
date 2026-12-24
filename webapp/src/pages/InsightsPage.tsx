@@ -38,7 +38,7 @@ export function InsightsPage() {
       },
       {
         icon: Tag,
-        title: `A ${(riskyDiscount?.discount ?? 0) * 100}% discount level needs attention`,
+        title: `A ${percent((riskyDiscount?.discount ?? 0) * 100, 0)} discount level needs attention`,
         text: `This discount level produces ${currency(riskyDiscount?.profit ?? 0)} profit on ${currency(riskyDiscount?.sales ?? 0)} of sales. Review whether promotions at this level create sustainable contribution margin.`,
         to: "/profitability",
         link: "Review discount impact",
@@ -83,18 +83,18 @@ export function InsightsPage() {
         <article className="rounded-xl border border-brand/20 bg-brand/5 p-5 dark:bg-brand/10 shadow-sm flex flex-col justify-between">
           <div>
             <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand">
-              <BrainCircuit size={16} /> Advanced Reasoning
+              <BrainCircuit size={16} /> Fixed rules, no AI
             </span>
-            <h3 className="mt-2 text-base font-bold text-ink">AI Strategic Analyst</h3>
+            <h3 className="mt-2 text-base font-bold text-ink">Automated findings</h3>
             <p className="mt-1 text-xs leading-relaxed text-muted">
-              Deep-dive into classified empirical facts, mathematical contribution analysis, and executive operational recommendations.
+              Findings computed from the rows in range by a fixed set of rules. Each one is labelled as measured or as a judgement, and shows its figures.
             </p>
           </div>
           <Link
             to="/ai-analyst"
             className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
           >
-            Launch AI Strategic Advisor <ArrowRight size={14} />
+            Open the findings <ArrowRight size={14} />
           </Link>
         </article>
 
@@ -103,16 +103,16 @@ export function InsightsPage() {
             <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
               <TrendingUp size={16} className="text-brand" /> Forward Projections
             </span>
-            <h3 className="mt-2 text-base font-bold text-ink">Predictive Forecasting</h3>
+            <h3 className="mt-2 text-base font-bold text-ink">Forecasting</h3>
             <p className="mt-1 text-xs leading-relaxed text-muted">
-              Explore 3, 6, and 12-month forward revenue and profit trajectories with statistical 95% confidence intervals.
+              Revenue and profit 3, 6, or 12 months ahead, with the error measured on months the model never saw.
             </p>
           </div>
           <Link
             to="/forecasting"
             className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
           >
-            View Predictive Projections <ArrowRight size={14} />
+            Open the forecast <ArrowRight size={14} />
           </Link>
         </article>
       </section>

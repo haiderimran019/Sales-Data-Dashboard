@@ -1,6 +1,7 @@
 import Papa from "papaparse";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { DateRange, OrderRow } from "../types";
+import { dateValue } from "../lib/universalParser";
 import { dateInputValue } from "../lib/utils";
 
 type DataContextValue = {
@@ -10,6 +11,8 @@ type DataContextValue = {
   setRange: (range: DateRange) => void;
   isLoading: boolean;
   error: string | null;
+  /** Something worth knowing about data that did load, such as rows left out. */
+  notice: string | null;
   dateBounds: DateRange;
   sourceName: string;
   importCsv: (file: File) => Promise<void>;
@@ -37,13 +40,9 @@ const parseDate = (input: unknown) => {
   if (parts.length === 3 && parts.every(Number.isFinite)) {
     const [first, second, third] = parts;
     if (first > 31) return new Date(Date.UTC(first, second - 1, third));
-    if (third > 31) {
-      const year = third < 100 ? third + 2000 : third;
-      return new Date(Date.UTC(year, first - 1, second));
-    }
+    if (third > 99) return new Date(Date.UTC(third, first - 1, second));
   }
-  const parsed = new Date(raw);
-  return Number.isNaN(parsed.getTime()) ? new Date(Number.NaN) : parsed;
+  return dateValue(raw) ?? new Date(raw);
 };
 
 const dateField = (record: Record<string, unknown>, ...names: string[]) => {
@@ -79,10 +78,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [range, setRange] = useState<DateRange>({ startDate: "", endDate: "" });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [sourceName, setSourceName] = useState("superstore_clean.csv");
 
   const useRecords = (data: Record<string, unknown>[], errors: Papa.ParseError[], name: string) => {
-    if (errors.length) setError("Some rows could not be parsed, so only valid rows were loaded.");
     const parsed = data.map(toRow).filter((row) => !Number.isNaN(row.orderDate.getTime()));
     if (!parsed.length) {
       setError("This CSV needs a recognizable date column and at least one valid data row.");
@@ -93,6 +92,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
     setRows(parsed);
     setRange({ startDate: dateInputValue(new Date(Math.min(...dates))), endDate: dateInputValue(new Date(Math.max(...dates))) });
     setSourceName(name);
+    const left = data.length - parsed.length;
+    setNotice(left ? `${left} of ${data.length} rows in ${name} have no usable date, so they were left out.`
+      : errors.length ? `${errors.length} rows in ${name} could not be read cleanly. Check them before relying on the totals.` : null);
     setError(null);
     setIsLoading(false);
   };
@@ -141,7 +143,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     [range, rows],
   );
 
-  return <DataContext.Provider value={{ rows, filteredRows, range, setRange, isLoading, error, dateBounds, sourceName, importCsv }}>{children}</DataContext.Provider>;
+  return <DataContext.Provider value={{ rows, filteredRows, range, setRange, isLoading, error, notice, dateBounds, sourceName, importCsv }}>{children}</DataContext.Provider>;
 }
 
 export function useData() {

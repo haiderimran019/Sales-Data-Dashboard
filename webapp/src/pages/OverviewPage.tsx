@@ -54,7 +54,7 @@ export function OverviewPage() {
           {[
             { step: "01", title: "Source", text: "The underlying file is the raw Superstore export, containing transactions, customers, categories, and shipping information." },
             { step: "02", title: "Clean", text: "Dates, numeric fields, and category labels are normalized so the data can be compared reliably over time." },
-            { step: "03", title: "Model", text: "Each row is converted into one order-level record, then grouped by month, segment, category, and region for analysis." },
+            { step: "03", title: "Model", text: "Each row is one product line on an order. Lines are grouped by month, segment, category, and region for analysis." },
             { step: "04", title: "Filter", text: "The date selector and page-level filters allow the team to isolate a period or customer slice without changing the source file." },
           ].map(({ step, title, text }) => (
             <div key={step} className="rounded-xl border border-line bg-canvas/70 p-4">

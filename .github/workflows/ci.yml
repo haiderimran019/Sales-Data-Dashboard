@@ -39,6 +39,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: {node-version: 24, cache: npm, cache-dependency-path: webapp/package-lock.json}
       - run: npm ci
+      - run: npm test
       - run: npm run validate:forecast
       - run: npm run copy-data && npm run build
   backend:
