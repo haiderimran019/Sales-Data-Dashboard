@@ -1,39 +1,35 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import {
   AlertCircle,
   ArrowRight,
   BrainCircuit,
-  CheckCircle2,
-  Database,
-  FileCheck,
   FilePlus2,
   FileSpreadsheet,
   FolderPlus,
+  LayoutDashboard,
   Layers,
   LineChart,
   LoaderCircle,
-  Play,
-  RefreshCw,
-  ShieldAlert,
-  Sparkles,
-  TableProperties,
+  SquareTerminal,
   Upload,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { useAuth } from "../context/AuthContext";
+import { useData } from "../context/DataContext";
 import {
   API_URL,
+  backendConfigured,
   fetchJson,
   type AIInsightRun,
   type AnalysisRun,
-  type ExtractionMetadata,
   type Forecast,
   type ProfileResponse,
   type Project,
   type ProjectVersion,
   type UploadItem,
 } from "../lib/api";
-import { currency, percent } from "../lib/utils";
+import { currency, number } from "../lib/utils";
 
 const supportedExtensions = [
   { ext: ".csv", label: "CSV" },
@@ -44,7 +40,52 @@ const supportedExtensions = [
   { ext: ".png/.jpg", label: "Images" },
 ];
 
+/** Projects and server-side profiling need the backend. Without one, offer what runs in the browser. */
 export function AddDataPage() {
+  return backendConfigured ? <ProjectIntake /> : <BrowserIntake />;
+}
+
+function BrowserIntake() {
+  const { rows, sourceName, isLoading, error, importCsv } = useData();
+  const file = useRef<HTMLInputElement>(null);
+  const choose = (event: ChangeEvent<HTMLInputElement>) => {
+    const chosen = event.target.files?.[0];
+    if (chosen) void importCsv(chosen);
+    event.target.value = "";
+  };
+
+  return (
+    <div>
+      <PageHeader eyebrow="Workspace" title="Load your own data" description="Files are read in this browser tab. Nothing is uploaded, and refreshing the page brings the sample data back." />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <IntakeCard icon={<FileSpreadsheet size={19} />} title="Replace the sales data" text="Load a sales CSV into every Analysis and Modelling page. It needs a date column and a sales or revenue column. Common names are recognised.">
+          <input ref={file} type="file" accept=".csv,text/csv" className="sr-only" onChange={choose} aria-label="Choose a sales CSV" />
+          <button type="button" className="primary-button" disabled={isLoading} onClick={() => file.current?.click()}><Upload size={15} /> Choose a CSV</button>
+          <p className={`mt-3 text-xs leading-5 ${error ? "text-negative" : "text-muted"}`} role="status">{error ?? (isLoading ? "Reading the file…" : `In use: ${sourceName}, ${number(rows.length)} rows.`)}</p>
+        </IntakeCard>
+        <IntakeCard icon={<LayoutDashboard size={19} />} title="Build a dashboard from any file" text="Drop in a CSV, TSV, Excel, PDF, or Word file. Useful columns are found and charted for you.">
+          <Link to="/" className="secondary-button">Open the builder <ArrowRight size={15} /></Link>
+        </IntakeCard>
+        <IntakeCard icon={<SquareTerminal size={19} />} title="Query a CSV with SQL" text="Add a CSV as a table next to the sales warehouse, then join and filter it with SQL.">
+          <Link to="/sql" className="secondary-button">Open the SQL page <ArrowRight size={15} /></Link>
+        </IntakeCard>
+      </div>
+    </div>
+  );
+}
+
+function IntakeCard({ icon, title, text, children }: { icon: ReactNode; title: string; text: string; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-line bg-surface p-5 shadow-card">
+      <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand/10 text-brand">{icon}</div>
+      <h2 className="mt-4 text-base font-semibold">{title}</h2>
+      <p className="mb-5 mt-1.5 text-sm leading-6 text-muted">{text}</p>
+      {children}
+    </section>
+  );
+}
+
+function ProjectIntake() {
   const { status } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -52,7 +93,6 @@ export function AddDataPage() {
   const [projectId, setProjectId] = useState<string>("");
   const [version, setVersion] = useState<ProjectVersion | null>(null);
   const [files, setFiles] = useState<File[]>([]);
-  const [uploadResults, setUploadResults] = useState<UploadItem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [busyStep, setBusyStep] = useState<string | null>(null);
 
@@ -102,7 +142,6 @@ export function AddDataPage() {
 
   const selectFiles = (event: ChangeEvent<HTMLInputElement>) => {
     setFiles(Array.from(event.target.files || []));
-    setUploadResults([]);
     setMessage(null);
     event.target.value = "";
   };
@@ -145,7 +184,6 @@ export function AddDataPage() {
       );
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.detail || "Upload failed");
-      setUploadResults(payload.files || []);
 
       // Fetch profile
       const prof = await fetchJson<ProfileResponse>(
@@ -153,6 +191,8 @@ export function AddDataPage() {
       );
       setProfile(prof);
       setActiveTab("profile");
+      const refused = ((payload.files ?? []) as UploadItem[]).filter((item) => !item.accepted);
+      if (refused.length) setMessage(`Not loaded: ${refused.map((item) => `${item.filename} (${item.error ?? "refused"})`).join(", ")}`);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Upload processing failed.");
     } finally {
@@ -233,13 +273,6 @@ export function AddDataPage() {
     }
   };
 
-  const handleRunFullPipeline = async () => {
-    await handleUploadAndProfile();
-    await handleRunAnalytics();
-    await handleRunAI();
-    await handleRunForecast();
-  };
-
   return (
     <div className="space-y-7">
       <PageHeader
@@ -318,7 +351,7 @@ export function AddDataPage() {
               Create New Project
               <input
                 type="text"
-                className="text-input mt-2 w-full text-sm font-normal"
+                className="control mt-2 w-full text-sm font-normal"
                 placeholder="e.g. Q3 Commercial Performance"
                 value={projectName}
                 onChange={(e) => setProjectName(e.target.value)}

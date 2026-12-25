@@ -14,10 +14,20 @@ flowchart LR
   F --> O[fct_orders]
   F & O & D --> M[5 marts]
   S --> W[Dashboard CSV]
-  M & O & F & D --> P[Public copy<br>DuckDB + Parquet] --> B[SQL page<br>in the browser]
+  M & O & F & D --> P[Public copy<br>DuckDB + Parquet] --> X[SQL page<br>in the browser]
+  L --> Y[quality.json] --> Z[Data quality page]
+  T[dbt test results] --> Y
 ```
 
 **[Browse the models, columns, tests and lineage](https://haiderimran019.github.io/Sales-Data-Dashboard/warehouse/)**
+
+Every finished table is also published as a file, so any DuckDB can read it by URL:
+
+```sql
+SELECT customer_group, count(*) AS customers
+FROM 'https://haiderimran019.github.io/Sales-Data-Dashboard/warehouse/mart_customer_rfm.parquet'
+GROUP BY customer_group;
+```
 
 The dataset has under 10,000 rows, so none of this is needed for scale. The point is to do the parts that go wrong in real pipelines properly, on data anyone can check. The single source file is split into 48 monthly files to give the loader a feed to work on.
 
@@ -33,6 +43,7 @@ The dataset has under 10,000 rows, so none of this is needed for scale. The poin
 | Incremental equals full rebuild | A changed file rebuilds its whole month | `test_incremental_equals_full_refresh` |
 | No money appears or disappears | Totals must match across every layer | `no_sales_lost_between_layers.sql` |
 | Column names and types can't drift | Enforced dbt contracts on the fact table and all 5 marts | dbt |
+| The quality report describes the real run | It is written from `ops.load_log` and dbt's results, and refused if they are missing or older than the data | `test_quality.py` |
 | The public copy matches the warehouse | Row counts are compared table by table, and every example query must return rows | `test_share.py` |
 
 ## What it found in the "clean" file
@@ -42,7 +53,7 @@ The CSV this project used before had problems that a null check doesn't catch:
 - **One order line is counted twice** (order US-2014-150119, $281.37). Seven other orders list a product twice with different quantities. Those are real and kept.
 - **32 product ids each belong to two different products.** `FUR-FU-10004848` is a wall clock and a picture frame. Grouping by id credits one with the other's sales, so the key here is id plus name.
 - **449 zip codes lost their leading zero**, all in the north-east.
-- **278 product names contain invisible non-breaking spaces**, so an exact search for the name fails.
+- **57 product names contain doubled or invisible spaces**, so an exact search for the name fails.
 - One zip code, 92024, covers two cities, so zip alone can't identify a place.
 
 ## What the marts say
@@ -63,15 +74,17 @@ make test       # loader and incremental tests
 make ui         # Dagster, with the asset graph and a daily schedule
 ```
 
-`make all` writes `warehouse.duckdb`, `share/` (the public copy), `results/` and `../data/processed/superstore_clean.csv`. CI rebuilds everything and fails if the committed files differ.
+`make all` writes `warehouse.duckdb`, `share/` (the public copy and `quality.json`), `results/` and `../data/processed/superstore_clean.csv`. CI rebuilds everything and fails if the committed files differ.
 
 ## Layout
 
 ```
 ingest/          land.py splits the source, load.py checks and loads it
-dbt/             staging, core and marts models, with tests, a contract and a unit test
+dbt/             staging, core and marts models, with tests, contracts and a unit test
+export.py        the dashboard CSV, result tables and public copy
+quality.py       the report behind the Data quality page
 orchestration/   Dagster assets, job and schedule
-tests/           pytest for the loader and the incremental build
+tests/           pytest for the loader, the incremental build, the public copy and the quality report
 ```
 
 **Stack:** DuckDB · dbt · Dagster · Python · pytest · GitHub Actions

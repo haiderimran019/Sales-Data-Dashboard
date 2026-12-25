@@ -130,7 +130,7 @@
   .metric-dot-ink { @apply bg-ink/60; box-shadow: 0 0 0 4px hsl(var(--ink) / 0.06); }
 
   .dashboard-panel {
-    @apply rounded-2xl border border-line bg-surface p-5 shadow-card md:p-6;
+    @apply min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-card md:p-6;
   }
 
   .insight-card {
@@ -155,6 +155,10 @@
 
   .data-table th {
     @apply border-b border-line pb-2 text-left text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+
+  .data-table th.text-right {
+    text-align: right;
   }
 
   .data-table td {

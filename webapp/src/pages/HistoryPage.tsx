@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 import {
-  Calendar,
   ChevronRight,
   Clock,
-  FolderGit2,
   History,
   Layers,
   RefreshCw,
-  Sparkles,
 } from "lucide-react";
 import { PageHeader } from "../components/PageHeader";
 import { EmptyState, LoadingState } from "../components/EmptyState";

@@ -1,14 +1,19 @@
 """Write the tables other parts of the repo use: the dashboard's CSV and small result tables.
-With --share, also write the public copy of the warehouse that the SQL playground opens.
+With --share, write the public copy of the warehouse that the SQL page opens instead, and quality.json for the
+Data quality page.
 
 Usage: python export.py [--db warehouse.duckdb] [--out ..] [--share share]
 """
 from __future__ import annotations
 
 import argparse
+import json
+import sys
 from pathlib import Path
 
 import duckdb
+
+from quality import NotReady, report
 
 HERE = Path(__file__).resolve().parent
 
@@ -54,10 +59,16 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--db", type=Path, default=HERE / "warehouse.duckdb")
     ap.add_argument("--out", type=Path, default=HERE.parent)
-    ap.add_argument("--share", type=Path, help="folder for the public copy (superstore.duckdb and Parquet files)")
+    ap.add_argument("--share", type=Path, help="folder for the public copy (superstore.duckdb, Parquet files and quality.json)")
     a = ap.parse_args()
     if a.share:
+        try:
+            quality = report(a.db)
+        except NotReady as problem:
+            sys.exit(f"No quality report: {problem}")
         print(f"Shared {share(a.db, a.share)} tables in {a.share}")
+        (a.share / "quality.json").write_text(json.dumps(quality, indent=1) + "\n")
+        print(f"Wrote quality.json: {quality['summary']['tests_passed']} of {quality['summary']['tests']} tests passed")
         return
     results = a.out / "warehouse" / "results"
     results.mkdir(parents=True, exist_ok=True)

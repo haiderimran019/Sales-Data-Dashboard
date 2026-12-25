@@ -21,10 +21,12 @@ export const groupRows = (rows: OrderRow[], getKey: (row: OrderRow) => string): 
   return [...groups.values()];
 };
 
+// Order dates are stored as midnight UTC, so read them back in UTC. In local time, a reader in the
+// Americas would see every order from the 1st counted in the month before.
 export const monthly = (rows: OrderRow[]): MonthlyPoint[] => {
   const groups = new Map<string, MonthlyPoint>();
   rows.forEach((row) => {
-    const key = `${row.orderDate.getFullYear()}-${String(row.orderDate.getMonth() + 1).padStart(2, "0")}`;
+    const key = `${row.orderDate.getUTCFullYear()}-${String(row.orderDate.getUTCMonth() + 1).padStart(2, "0")}`;
     const current = groups.get(key) ?? { key, label: monthLabel(key), sales: 0, profit: 0 };
     current.sales += row.sales;
     current.profit += row.profit;
@@ -46,15 +48,13 @@ export const productSummary = (rows: OrderRow[]) =>
   groupRows(rows, (row) => row.productName).sort((a, b) => b.profit - a.profit);
 
 export const orderFrequency = (rows: OrderRow[]) => {
-  const counts = new Map<string, number>();
-  rows.forEach((row) => counts.set(row.customerId, (counts.get(row.customerId) ?? 0) + 1));
   const buckets = [
     { label: "1 order", count: 0 },
     { label: "2–3 orders", count: 0 },
     { label: "4–6 orders", count: 0 },
     { label: "7+ orders", count: 0 },
   ];
-  counts.forEach((count) => {
+  customerSummary(rows).forEach(({ orders: count }) => {
     if (count === 1) buckets[0].count += 1;
     else if (count <= 3) buckets[1].count += 1;
     else if (count <= 6) buckets[2].count += 1;

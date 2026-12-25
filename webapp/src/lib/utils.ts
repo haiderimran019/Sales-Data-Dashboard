@@ -13,7 +13,7 @@ export const percent = (value: number, digits = 1) => `${value.toFixed(digits)}%
 export const dateInputValue = (date: Date) => date.toISOString().slice(0, 10);
 
 export const dateLabel = (date: Date) =>
-  new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(date);
+  new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(date);
 
 export const monthLabel = (key: string) => {
   const [year, month] = key.split("-").map(Number);

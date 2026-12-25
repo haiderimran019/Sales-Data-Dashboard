@@ -4,7 +4,7 @@ import { ChartCard } from "../components/ChartCard";
 import { EmptyState, LoadingState } from "../components/EmptyState";
 import { PageHeader } from "../components/PageHeader";
 import { useData } from "../context/DataContext";
-import { groupRows, productSummary } from "../lib/analytics";
+import { productSummary } from "../lib/analytics";
 import { classNames, currency, percent } from "../lib/utils";
 
 export function ProfitabilityPage() {
@@ -40,5 +40,5 @@ export function ProfitabilityPage() {
 }
 
 function ProductTable({ title, rows, negative = false }: { title: string; rows: ReturnType<typeof productSummary>; negative?: boolean }) {
-  return <div><h3 className="mb-3 text-sm font-medium text-muted">{title}</h3><div className="overflow-x-auto"><table className="data-table"><thead><tr><th>Product</th><th className="text-right">Sales</th><th className="text-right">Profit</th></tr></thead><tbody>{rows.map((row) => <tr key={row.label}><td className="max-w-60 truncate font-medium" title={row.label}>{row.label}</td><td className="text-right">{currency(row.sales)}</td><td className={classNames("text-right font-medium", (negative || row.profit < 0) && "text-negative")}>{currency(row.profit)}</td></tr>)}</tbody></table></div></div>;
+  return <div className="min-w-0"><h3 className="mb-3 text-sm font-medium text-muted">{title}</h3><div className="overflow-x-auto"><table className="data-table"><thead><tr><th>Product</th><th className="text-right">Sales</th><th className="text-right">Profit</th></tr></thead><tbody>{rows.map((row) => <tr key={row.label}><td className="max-w-60 truncate font-medium" title={row.label}>{row.label}</td><td className="text-right">{currency(row.sales)}</td><td className={classNames("text-right font-medium", (negative || row.profit < 0) && "text-negative")}>{currency(row.profit)}</td></tr>)}</tbody></table></div></div>;
 }

@@ -1,0 +1,9 @@
+data_tests:
+  - name: no_sales_lost_between_layers
+    description: Total sales are the same in every layer, from the raw rows to the marts. No money appears or disappears.
+  - name: few_duplicate_lines
+    description: Removing duplicates never takes out more than 0.5% of the rows. More than that would mean the rule is wrong.
+  - name: one_customer_and_date_per_order
+    description: Each order has one customer, one date, one address and one ship mode, so it can be summed up in a single row.
+  - name: retention_starts_at_one
+    description: Every customer group starts at 100% retention and stays between 0% and 100%.

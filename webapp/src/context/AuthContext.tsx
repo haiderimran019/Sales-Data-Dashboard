@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { API_URL, backendConfigured } from "../lib/api";
 
 type User = {
   id: string;
@@ -19,25 +20,14 @@ type AuthStatus = "standalone" | "loading" | "authenticated" | "unauthenticated"
 type AuthContextValue = {
   user: User | null;
   status: AuthStatus;
-  /** True when a backend is configured and sign-in is therefore meaningful. */
-  backendConfigured: boolean;
   login: () => void;
   logout: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const configuredApiUrl = (import.meta.env.VITE_API_URL ?? "").trim().replace(/\/$/, "");
-/**
- * Only talk to a backend that was explicitly configured at build time.
- * Defaulting to localhost meant the deployed site issued a blocked
- * mixed-content request on every page load and briefly rendered a sign-in
- * screen that could never succeed.
- */
-const backendConfigured = configuredApiUrl.length > 0;
-
 async function fetchCurrentUser(signal: AbortSignal): Promise<User | null> {
-  const response = await fetch(`${configuredApiUrl}/api/me`, {
+  const response = await fetch(`${API_URL}/api/me`, {
     credentials: "include",
     signal,
   });
@@ -74,14 +64,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!backendConfigured) return;
     const returnTo = `${window.location.origin}${window.location.pathname}`;
     window.location.assign(
-      `${configuredApiUrl}/api/auth/google?return_to=${encodeURIComponent(returnTo)}`,
+      `${API_URL}/api/auth/google?return_to=${encodeURIComponent(returnTo)}`,
     );
   };
 
   const logout = async () => {
     if (!backendConfigured) return;
     try {
-      await fetch(`${configuredApiUrl}/api/auth/logout`, {
+      await fetch(`${API_URL}/api/auth/logout`, {
         method: "POST",
         credentials: "include",
       });
@@ -92,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, status, backendConfigured, login, logout }}>
+    <AuthContext.Provider value={{ user, status, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

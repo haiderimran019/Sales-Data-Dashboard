@@ -199,7 +199,12 @@ export type Forecast = {
   created_at?: string;
 };
 
-export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
+/**
+ * The optional backend, set at build time. There is no default on purpose: falling back to localhost
+ * made the published site send requests that could never succeed.
+ */
+export const API_URL = (import.meta.env.VITE_API_URL ?? "").trim().replace(/\/$/, "");
+export const backendConfigured = API_URL.length > 0;
 
 export async function fetchJson<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${API_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;

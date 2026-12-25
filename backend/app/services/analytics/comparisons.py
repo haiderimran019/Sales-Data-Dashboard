@@ -1,6 +1,6 @@
 from typing import Any
 
-from app.services.analytics.aggregations import grouped, values
+from app.services.analytics.aggregations import grouped
 
 
 def compare_groups(rows: list[dict[str, Any]], dimension: str, measure: str, left: str, right: str) -> dict[str, Any]:

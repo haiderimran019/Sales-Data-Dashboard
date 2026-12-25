@@ -28,7 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { API_URL } from "../lib/api";
+import { API_URL, backendConfigured } from "../lib/api";
 import {
   dateValue,
   numericValue,
@@ -49,6 +49,9 @@ const formatMeasure = (value: number, measure: string) => {
   if (percentagePattern.test(measure)) return `${exactNumber.format(value)}%`;
   return numberFormat.format(value);
 };
+
+// Spelled out in full, because Tailwind drops class names that are put together at run time.
+const dots: Record<string, string> = { brand: "metric-dot-brand", positive: "metric-dot-positive", ink: "metric-dot-ink" };
 
 const fileSize = (bytes: number) => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
@@ -140,7 +143,7 @@ export function DashboardStudioPage() {
     if (dateColumn) dataset.rows.forEach((row) => {
       const date = dateValue(row[dateColumn] ?? null);
       if (!date) return;
-      const period = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      const period = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
       periodMap.set(period, (periodMap.get(period) ?? 0) + (numericValue(row[measure] ?? null) ?? 0));
     });
     const trend = [...periodMap.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([period, value]) => ({ period, value }));
@@ -188,7 +191,7 @@ export function DashboardStudioPage() {
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-lg shadow-brand/20"><UploadCloud size={23} /></span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-ink">Add your business data</p>
-                <p className="mt-1 text-sm text-muted">CSV, Excel, PDF, or Word · up to 50 MB</p>
+                <p className="mt-1 text-sm text-muted">CSV, Excel, PDF, or Word</p>
                 <button type="button" className="primary-button mt-4" onClick={() => inputRef.current?.click()}>
                   Choose a file <ArrowRight size={15} />
                 </button>
@@ -314,7 +317,7 @@ function TableDashboard({ dataset, measure, dimension, dateColumn, analytics }: 
   };
 
   return <div className="space-y-5">
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{kpis.map((kpi) => <article key={kpi.label} className="metric-card"><div className="flex items-center justify-between"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{kpi.label}</p><span className={`metric-dot metric-dot-${kpi.tone}`} /></div><p className="mt-5 text-3xl font-semibold tracking-[-0.04em] text-ink">{kpi.value}</p><p className="mt-2 text-xs text-muted">{kpi.detail}</p></article>)}</div>
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{kpis.map((kpi) => <article key={kpi.label} className="metric-card"><div className="flex items-center justify-between"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{kpi.label}</p><span className={`metric-dot ${dots[kpi.tone]}`} /></div><p className="mt-5 text-3xl font-semibold tracking-[-0.04em] text-ink">{kpi.value}</p><p className="mt-2 text-xs text-muted">{kpi.detail}</p></article>)}</div>
 
     <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
       <DashboardPanel title={dateColumn ? `${measure} trend` : `${measure} overview`} description={dateColumn ? `Monthly performance using ${dateColumn}` : "Performance across the selected dataset"}>
@@ -332,10 +335,10 @@ function TableDashboard({ dataset, measure, dimension, dateColumn, analytics }: 
       <article className="insight-card">
         <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand"><Sparkles size={15} /> Business takeaway</span><span className="rounded-full bg-positive/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-positive">Verified metrics</span></div>
         <p className="mt-5 text-xl font-semibold leading-8 tracking-[-0.02em] text-ink">{aiInsight?.headline || insight}</p>
-        <p className="mt-3 text-sm leading-6 text-muted">{aiInsight?.summary || "Built instantly from the selected metric. Ask Gemini for a short interpretation and practical next checks."}</p>
+        <p className="mt-3 text-sm leading-6 text-muted">{aiInsight?.summary || (backendConfigured ? "Built instantly from the selected metric. Ask Gemini for a short interpretation and practical next checks." : "Worked out in your browser from the selected metric.")}</p>
         {aiInsight?.actions?.length ? <ul className="mt-4 space-y-2 text-sm text-ink">{aiInsight.actions.map((action) => <li key={action} className="flex gap-2"><Check className="mt-0.5 shrink-0 text-positive" size={15} /><span>{action}</span></li>)}</ul> : null}
         {aiError ? <p className="mt-3 text-xs leading-5 text-negative">{aiError} Sign in and add GEMINI_API_KEY to the backend environment.</p> : null}
-        <button type="button" className="primary-button mt-5" disabled={aiStatus === "loading"} onClick={() => void generateGeminiInsight()}>{aiStatus === "loading" ? <LoaderCircle className="animate-spin" size={15} /> : <WandSparkles size={15} />}{aiInsight ? "Refresh Gemini insight" : "Analyze with Gemini"}</button>
+        {backendConfigured && <button type="button" className="primary-button mt-5" disabled={aiStatus === "loading"} onClick={() => void generateGeminiInsight()}>{aiStatus === "loading" ? <LoaderCircle className="animate-spin" size={15} /> : <WandSparkles size={15} />}{aiInsight ? "Refresh Gemini insight" : "Analyze with Gemini"}</button>}
       </article>
       <DashboardPanel title="Data preview" description={`First ${Math.min(6, dataset.rows.length)} rows from ${dataset.name}`}>
         <div className="overflow-x-auto"><table className="data-table min-w-[620px]"><thead><tr>{dataset.columns.slice(0, 6).map((column) => <th key={column.name}>{column.name}</th>)}</tr></thead><tbody>{dataset.rows.slice(0, 6).map((row, index) => <tr key={index}>{dataset.columns.slice(0, 6).map((column) => <td key={column.name} className="max-w-40 truncate pr-5" title={String(row[column.name] ?? "")}>{displayCell(row[column.name])}</td>)}</tr>)}</tbody></table></div>
@@ -361,7 +364,7 @@ function DocumentDashboard({ dataset }: { dataset: ParsedDataset }) {
       <DashboardPanel title="Dominant themes" description="Most frequently occurring meaningful terms"><div className="h-[320px]">{termData.length ? <ResponsiveContainer width="100%" height="100%"><BarChart data={termData} layout="vertical" margin={{ left: 4, right: 12 }}><XAxis type="number" hide /><YAxis dataKey="label" type="category" width={86} axisLine={false} tickLine={false} tick={{ fill: "hsl(var(--muted))", fontSize: 11 }} /><Tooltip /><Bar dataKey="value" fill="hsl(var(--brand-soft))" radius={[0, 5, 5, 0]} barSize={15} /></BarChart></ResponsiveContainer> : <div className="grid h-full place-items-center text-sm text-muted">Not enough readable text to identify themes.</div>}</div></DashboardPanel>
       <DashboardPanel title="Document preview" description="Extracted locally from your file"><div className="max-h-[320px] overflow-y-auto rounded-xl bg-canvas/70 p-5"><p className="whitespace-pre-wrap text-sm leading-7 text-ink/80">{dataset.text?.slice(0, 5000) || "No selectable text was found. This may be a scanned document that requires OCR."}</p></div></DashboardPanel>
     </div>
-    <article className="insight-card flex flex-col gap-5 md:flex-row md:items-center md:justify-between"><div><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand"><ShieldCheck size={15} /> Private by design</p><p className="mt-2 max-w-2xl text-sm leading-6 text-muted">The preview and document metrics were created in your browser. For AI interpretation, the existing authenticated backend sends bounded analytical context—not the raw file—to Gemini.</p></div><Link to="/add-data" className="primary-button shrink-0">Continue to AI workspace <ArrowRight size={15} /></Link></article>
+    <article className="insight-card flex flex-col gap-5 md:flex-row md:items-center md:justify-between"><div><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand"><ShieldCheck size={15} /> Private by design</p><p className="mt-2 max-w-2xl text-sm leading-6 text-muted">The preview and document metrics were created in your browser. {backendConfigured && "For AI interpretation, the signed-in backend sends a short summary, not the raw file, to Gemini."}</p></div>{backendConfigured && <Link to="/add-data" className="primary-button shrink-0">Continue to AI workspace <ArrowRight size={15} /></Link>}</article>
   </div>;
 }
 

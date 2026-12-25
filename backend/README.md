@@ -1,6 +1,6 @@
 # Analytics Platform Backend
 
-This directory contains the initial FastAPI platform foundation. The existing React CSV dashboard remains the active user-facing application and is not connected to this API yet.
+An optional FastAPI service for the web app: Google sign-in, saved projects, server-side file reading and profiling, and Gemini analysis. The public dashboard runs without it.
 
 ## Startup
 
@@ -54,7 +54,7 @@ python3 -m py_compile app/main.py app/core/config.py app/models/platform.py
 
 Included: a health endpoint, Google OpenID Connect login, signed HttpOnly sessions, protected organization-scoped project/history APIs, protected multi-file ingestion for CSV/XLSX/PDF/DOCX/PPTX/images, bounded normalized previews, environment-based configuration, SQLAlchemy models, PostgreSQL-oriented Alembic migrations, and organization-scoped ownership columns and indexes.
 
-Ingestion and deterministic profiling are synchronous in development and use `LocalStorage` behind a replaceable storage boundary. Tabular profiles use the bounded extraction preview; responses identify `profile_scope` so estimated statistics are not presented as exact. The quality score is transparent: `100 - min(45, missing_percentage*0.45) - min(25, duplicate_percentage*0.25) - min(10, outlier_percentage*0.10) - min(20, invalid_percentage*0.20)`. OCR, object storage, background workers, and invitations are not included. The frontend's instant dashboard remains available when the backend is stopped; authenticated Gemini and saved workspaces do not.
+Ingestion and deterministic profiling are synchronous in development and use `LocalStorage` behind a replaceable storage boundary. Tabular profiles use the bounded extraction preview; responses identify `profile_scope` so estimated statistics are not presented as exact. The quality score is transparent: `100 - min(45, missing_percentage*0.45) - min(25, duplicate_percentage*0.25) - min(10, outlier_percentage*0.10) - min(20, invalid_percentage*0.20)`. OCR, object storage, background workers, and invitations are not included. The web app only contacts the backend when `VITE_API_URL` is set at build time, for example `VITE_API_URL=http://localhost:8000 npm run dev`. Its dashboard keeps working when the backend is stopped; authenticated Gemini and saved workspaces do not.
 
 Analytics is also synchronous in this phase. `POST /api/projects/{project_id}/versions/{version_id}/analyze` creates a reproducible, version-scoped plan and persists bounded result artifacts. Results expose their calculation inputs, warnings, and `exact` or `estimated` scope. Supported deterministic artifacts include descriptive metrics, grouped aggregations, time series with period-over-period change, rolling averages, distributions, Pearson correlation, potential IQR anomalies, and descriptive group comparisons. No causal claims or AI interpretations are generated.
 

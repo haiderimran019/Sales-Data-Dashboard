@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.dependencies import get_current_user, get_db, organization_ids_for_user
 from app.api.ingestion import get_scoped_version
 from app.core.config import get_settings
-from app.models import AIInsightRun, Project, ProjectVersion, User
+from app.models import AIInsightRun, Project, User
 from app.schemas.ai import AIInsightRunResponse
 from app.services.ai.service import AIAnalystService
 
